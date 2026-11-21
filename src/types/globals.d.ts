@@ -28,7 +28,7 @@ type SuccessStoryType = {
     $updatedAt: string;
     $sequence: string;
     $databaseId: string;
-    $collectionId: string;
+    $tableId: string;
 }
 
 type NewsReleaseType = {
@@ -36,16 +36,15 @@ type NewsReleaseType = {
     summary: string;
     content: string;
     image: string;
+    imageId: string;
     date: string;
-    featured: boolean;
-    fileId?: string;
     $id: string;
     $permissions: string[];
     $createdAt: string;
     $updatedAt: string;
     $sequence: string;
     $databaseId: string;
-    $collectionId: string;
+    $tableId: string;
 }
 
 type PaymentMethodType = {

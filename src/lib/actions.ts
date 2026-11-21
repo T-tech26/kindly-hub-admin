@@ -6,6 +6,7 @@ import { FormData } from "@/components/StorieForm";
 import { ContentFormData } from "@/components/ContentForm";
 import { Resend } from "resend";
 import { cookies } from "next/headers";
+import { parseStringify } from "./utils";
 
 
 const resend = new Resend(process.env.RESEND_API_KEY!);
@@ -13,14 +14,14 @@ const resend = new Resend(process.env.RESEND_API_KEY!);
 
 export const createSuccessStory = async (data: FormData): Promise<SuccessStoryResponse> => {
     try {
-        const { database } = await createAdminClient();
+        const { tableDB } = await createAdminClient();
 
-        const createdDocument = await database.createDocument(
-            process.env.APPWRITE_DATABASE_ID!,
-            process.env.APPWRITE_SUCCESS_STORY_COLLECTION_ID!,
-            ID.unique(),
+        const createdDocument = await tableDB.createRow({
+            databaseId: process.env.APPWRITE_DATABASE_ID!,
+            tableId: process.env.APPWRITE_SUCCESS_STORY_COLLECTION_ID!,
+            rowId: ID.unique(),
             data
-        );
+        });
 
         if(!createdDocument) {
             return {
@@ -45,17 +46,15 @@ export const createSuccessStory = async (data: FormData): Promise<SuccessStoryRe
 
 export const getAllSuccessStories = async (): Promise<SuccessStoryType[]> => {
     try {
-        const { database } = await createAdminClient();
+        const { tableDB } = await createAdminClient();
+        
+        const successStories = await tableDB.listRows({
+            databaseId: process.env.APPWRITE_DATABASE_ID!,
+            tableId: process.env.APPWRITE_SUCCESS_STORY_COLLECTION_ID!,
+            queries: [Query.orderDesc('$createdAt')]
+        }); 
 
-        const successStories = await database.listDocuments(
-            process.env.APPWRITE_DATABASE_ID!,
-            process.env.APPWRITE_SUCCESS_STORY_COLLECTION_ID!,
-            [Query.orderDesc('$createdAt')]
-        );
-
-        const stories = successStories.documents as SuccessStoryType[];
-
-        return stories;
+        return parseStringify(successStories);
     } catch (error) {
         console.error('Error fetching success stories:', error);
         return [];
@@ -65,41 +64,41 @@ export const getAllSuccessStories = async (): Promise<SuccessStoryType[]> => {
 
 export const createNewRelease = async (data: ContentFormData): Promise<ResponseStatus> => {
     try {
-        const { database, storage } = await createAdminClient();
+        const { tableDB, storage } = await createAdminClient();
 
         const logoName = ID.unique();
 
-        const { image, ...rest } = data;        
-
-        const createDocument = await database.createDocument(
-            process.env.APPWRITE_DATABASE_ID!,
-            process.env.APPWRITE_NEWS_COLLECTION_ID!,
-            ID.unique(),
-            {
-                ...rest,
-                image: `${logoName}_${image?.name.replace(' ', '_')}`
-            }
-        )
-
-        if(!createDocument) {
-            return {
-                status: 'error',
-                error: 'Failed uploading news release'
-            }
-        }
-
-        const editedImage = image && new File([image], `${logoName}_${image?.name.replace(' ', '_')}`, { type: image?.type});
-
-        const createImage = await storage.createFile(
-            process.env.APPWRITE_IMAGE_BUCKET_ID!,
-            ID.unique(),
-            editedImage!
-        )
+        const { image, ...rest } = data;  
+        
+        const createImage = await storage.createFile({
+            bucketId: process.env.APPWRITE_IMAGE_BUCKET_ID!,
+            fileId: ID.unique(),
+            file: image
+        });
 
         if(!createImage) {
             return {
                 status: 'error',
                 error: 'Failed uploading image'
+            }
+        }
+
+        const imageId = createImage.$id;
+
+        const createDocument = await tableDB.createRow({
+            databaseId: process.env.APPWRITE_DATABASE_ID!,
+            tableId: process.env.APPWRITE_NEWS_COLLECTION_ID!,
+            rowId: ID.unique(),
+            data: {
+                ...rest,
+                imageId: imageId
+            }
+        })
+
+        if(!createDocument) {
+            return {
+                status: 'error',
+                error: 'Failed uploading news release'
             }
         }
 
@@ -119,25 +118,20 @@ export const createNewRelease = async (data: ContentFormData): Promise<ResponseS
 
 export const getAllNesRelease = async (): Promise<NewsReturnType> => {
     try {
-        const { database, storage } = await createAdminClient();
+        const { tableDB, storage } = await createAdminClient();
 
-        const news = await database.listDocuments(
-            process.env.APPWRITE_DATABASE_ID!,
-            process.env.APPWRITE_NEWS_COLLECTION_ID!,
-            [Query.orderDesc('$createdAt')]
-        );
+        const news = await tableDB.listRows({
+            databaseId: process.env.APPWRITE_DATABASE_ID!,
+            tableId: process.env.APPWRITE_NEWS_COLLECTION_ID!,
+            queries: [Query.orderDesc('$createdAt')]
+        });
 
-        const images = await storage.listFiles(
-            process.env.APPWRITE_IMAGE_BUCKET_ID!,
-        );
+        const newsFeed = news.rows.map(news => ({
+            ...news,
+            image: `${process.env.NEXT_PUBLIC_APPWRITE_PUBLIC_URL}/storage/buckets/${process.env.NEXT_PUBLIC_APPWRITE_IMAGE_BUCKET_ID}/files/${news.imageId}/view?project=${process.env.NEXT_PUBLIC_APPWRITE_PROJECT_ID}&mode=admin`
+        }))
 
-        const newsType = news.documents as NewsReleaseType[];
-        const imageType = images.files as FileType[];
-
-        return {
-            documents: newsType,
-            images: imageType
-        }
+        return parseStringify(newsFeed);
 
     } catch (error) {
         console.error('Error fetching all news releases:', error);
@@ -153,7 +147,7 @@ export const signin = async (email: string, password: string): Promise<ResponseS
     try {
         const { account } = await createAdminClient();
         
-        const session = await account.createEmailPasswordSession(email, password);
+        const session = await account.createEmailPasswordSession({ email, password });
 
         (await cookies()).set("appwrite-session", session.secret, {
             path: "/",
@@ -204,7 +198,7 @@ export const logOut = async () => {
         
         (await cookies()).delete('appwrite-session');
 
-        await account.deleteSession('current');
+        await account.deleteSession({ sessionId: 'current' });
 
         return 'success';
         
