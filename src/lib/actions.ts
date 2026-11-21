@@ -4,12 +4,8 @@ import { ID, Query } from "node-appwrite";
 import { createAdminClient, createSessionClient } from "./appwrite/config"
 import { FormData } from "@/components/StorieForm";
 import { ContentFormData } from "@/components/ContentForm";
-import { Resend } from "resend";
 import { cookies } from "next/headers";
 import { parseStringify } from "./utils";
-
-
-const resend = new Resend(process.env.RESEND_API_KEY!);
 
 
 export const createSuccessStory = async (data: FormData): Promise<SuccessStoryResponse> => {
