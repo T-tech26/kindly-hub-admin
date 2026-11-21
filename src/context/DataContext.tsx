@@ -1,7 +1,6 @@
 "use client"; // required for useState and useRef in app dir
 
 import { getAllNesRelease, getAllSuccessStories, getLoggedInUser } from "@/lib/actions";
-import { addNewsFeatureImage } from "@/lib/utils";
 import React, { createContext, useContext, useEffect, useState } from "react";
 
 type DataContextType = {
@@ -40,9 +39,7 @@ export const DataProvider = ({ children }: { children: React.ReactNode }) => {
     const fetchData = async () => {
         const data = await getAllNesRelease();
 
-        const newsWithImageUrl = addNewsFeatureImage(data.documents, data.images);
-
-        setNews(newsWithImageUrl);
+        setNews(data);
     };
 
     fetchData();

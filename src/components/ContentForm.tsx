@@ -15,8 +15,7 @@ const contentFormSchema = z.object({
             .refine((file) => ["image/jpeg", "image/png"].includes(file.type), {
                 message: "Only JPEG or PNG files allowed",
             }),
-    date: z.string().min(1, 'Please enter a valid date'),
-    featured: z.boolean()
+    date: z.string().min(1, 'Please enter a valid date')
 });
 
 export type ContentFormData = z.infer<typeof contentFormSchema>
@@ -31,7 +30,6 @@ const ContentForm = () => {
         content: '',
         image: new File([], ''), // Initialize with an empty file
         date: '',
-        featured: false,
     });
     const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
     const [loading, setLoading] = useState(false);
@@ -50,12 +48,6 @@ const ContentForm = () => {
                 if(file) setPreviewImage(URL.createObjectURL(file))
                 return;
             }
-        }
-
-        if(name === 'featured') {
-            const input = e.target as HTMLInputElement;
-            setFormData(prev => ({ ...prev, [name]: input.checked }));
-            return;
         }
         setFormData(prev => ({ ...prev, [name]: value }));
     };
@@ -100,7 +92,6 @@ const ContentForm = () => {
                 content: '',
                 image: new File([], ''), // Reset to empty file
                 date: '',
-                featured: false
             });
             setPreviewImage(null);
 
@@ -218,18 +209,6 @@ const ContentForm = () => {
                     />
                     {fieldErrors.date && <p className='text-xs text-red-300'>{fieldErrors.date}</p>}
                 </div>
-            </div>
-
-            <div className="form-group">
-                <label className="form-label">
-                    <input 
-                        name='featured'
-                        type="checkbox" 
-                        className="mr-2" 
-                        onChange={handleChange}
-                    />
-                    Feature on homepage
-                </label>
             </div>
         </div>
 

@@ -1,26 +1,6 @@
 import { parseISO, isSameMonth, subMonths, differenceInHours, formatDistanceToNowStrict, format } from "date-fns";
 
 
-export const addNewsFeatureImage = (
-    documents: NewsReleaseType[],
-    images: FileType[]
-) => {
-    return documents.map(news => {
-        const newsImage = images.find(file => file.name === news.image);
-
-        const imageUrl = newsImage 
-            ? `${process.env.NEXT_PUBLIC_APPWRITE_PUBLIC_URL}/storage/buckets/${newsImage.bucketId}/files/${newsImage.$id}/view?project=${process.env.NEXT_PUBLIC_APPWRITE_PROJECT_ID}&mode=admin`
-            : news.image;
-
-        return {
-            ...news,
-            image: imageUrl,
-            fileId: newsImage?.$id
-        }
-    });
-}
-
-
 export const formatAmount = (amount: string) => {
   if (!amount || isNaN(Number(amount))) return '0.00';
 
