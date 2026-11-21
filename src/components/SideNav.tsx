@@ -6,7 +6,6 @@ import { logOut } from '@/lib/actions'
 import Image from 'next/image'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
-import React from 'react'
 import { toast } from 'sonner'
 
 const SideNav = () => {

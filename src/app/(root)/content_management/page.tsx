@@ -3,7 +3,7 @@
 import ContentForm from '@/components/ContentForm'
 import Header from '@/components/Header'
 import StorieForm from '@/components/StorieForm'
-import React, { useState } from 'react'
+import { useState } from 'react'
 
 
 const Page = () => {
@@ -24,8 +24,22 @@ const Page = () => {
           <div className="p-[30px]">
             <div className="mb-[30px]">
                 <div className="content-type-tabs">
-                    <button className={`tab-button ${content === 'news' ? 'active' : ''}`} onClick={() => setContent('news')}>📰 News Release</button>
-                    <button className={`tab-button ${content === 'story' ? 'active' : ''}`} onClick={() => setContent('story')}>🌟 Success Story</button>
+                    <button 
+                      className={`tab-button ${content === 'news' ? 'active' : ''}`} 
+                      onClick={() => setContent('news')}
+                      role='tablist'
+                      aria-selected
+                    >
+                      📰 News Release
+                    </button>
+                    <button 
+                      className={`tab-button ${content === 'story' ? 'active' : ''}`} 
+                      onClick={() => setContent('story')}
+                      role='tablist'
+                      aria-selected
+                    >
+                      🌟 Success Story
+                    </button>
                 </div>
             </div>
           </div>

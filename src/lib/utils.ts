@@ -1,25 +1,5 @@
 import { parseISO, isSameMonth, subMonths, differenceInHours, formatDistanceToNowStrict, format } from "date-fns";
 
-export const addBillingLogo = (
-    documents: PaymentMethodType[], 
-    logos: FileType[]
-) => {
-
-    return documents.map(method => {
-        const matchingFile = logos.find(file => file.name === method.logo);
-
-        const imageUrl = matchingFile
-            ? `${process.env.NEXT_PUBLIC_APPWRITE_PUBLIC_URL}/storage/buckets/${matchingFile.bucketId}/files/${matchingFile.$id}/view?project=${process.env.NEXT_PUBLIC_APPWRITE_PROJECT_ID}&mode=admin`
-            : method.logo; // fallback if no match
-
-        return {
-            ...method,
-            logo: imageUrl,
-            fileid: matchingFile?.$id
-        };
-    });
-}
-
 
 export const addNewsFeatureImage = (
     documents: NewsReleaseType[],
@@ -36,25 +16,6 @@ export const addNewsFeatureImage = (
             ...news,
             image: imageUrl,
             fileId: newsImage?.$id
-        }
-    });
-}
-
-
-export const donationWithProof = (
-    documents: DonationsType[],
-    proofs: FileType[]
-) => {
-    return documents.map(donation => {
-        const proof = proofs.find(file => file.name === donation.screenShot);
-
-        const imageUrl = proof 
-            ? `${process.env.NEXT_PUBLIC_APPWRITE_PUBLIC_URL}/storage/buckets/${proof.bucketId}/files/${proof.$id}/view?project=${process.env.NEXT_PUBLIC_APPWRITE_PROJECT_ID}&mode=admin`
-            : donation.screenShot;
-
-        return {
-            ...donation,
-            screenShot: imageUrl
         }
     });
 }
@@ -82,7 +43,7 @@ export const formatAmount = (amount: string) => {
 
 
 export const calculateGrowth = (
-    successStories: SuccessStoryType[] | NewsReleaseType[] | DonationsType[]
+    successStories: SuccessStoryType[] | NewsReleaseType[]
 ) => {
   const now = new Date();
   const lastMonth = subMonths(now, 1);
@@ -103,25 +64,6 @@ export const calculateGrowth = (
 };
 
 
-export const thisMonthDonations = (donations: DonationsType[]) => {
-  const now = new Date();
-
-  // Count donations created this month
-  const currentMonthCount = donations.filter(donation =>
-    isSameMonth(parseISO(donation.$createdAt), now)
-  );
-
-  // Total amount donated this month
-  const currentMonthTotal = currentMonthCount.reduce(
-    (sum, donation) => sum + Number(donation.amount),
-    0
-  );
-
-  return currentMonthTotal
-};
-
-
-
 export const getSmartDateDisplay = (dateString: string) => {
   const date = parseISO(dateString);
   const now = new Date();
@@ -138,44 +80,4 @@ export const getSmartDateDisplay = (dateString: string) => {
     // If it's older than 3 days, show only the date
     return format(date, 'yyyy-MM-dd');
   }
-};
-
-
- 
-export const getFirstDonation = (donations: DonationsType[]) => {
-    const firstDonation = donations
-        .slice() // Make a shallow copy so we don't mutate the original array
-        .sort((a, b) => new Date(a.$createdAt).getTime() - new Date(b.$createdAt).getTime())[0];
-
-    return firstDonation;
-}
-
-
-
-export const getTopDonors = (donations: DonationsType[]): TopDonor[] => {
-  const donorMap: Record<string, TopDonor> = {};
-
-
-  donations.forEach((donation) => {
-    if (donation.status === 'completed') {
-      const amount = parseFloat(donation.amount || '0');
-      const key = donation.email;
-
-      if (!donorMap[key]) {
-        donorMap[key] = {
-          fullName: donation.fullName,
-          email: donation.email,
-          total: amount,
-          count: 1
-        };
-      } else {
-        donorMap[key].total += amount;
-        donorMap[key].count += 1;
-      }
-    }
-  });
-
-  return Object.values(donorMap)
-    .sort((a, b) => b.total - a.total)
-    .slice(0, 3); // top 3
 };
