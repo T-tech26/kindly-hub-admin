@@ -5,7 +5,7 @@ import { Metadata } from "next";
 
 export const metadata: Metadata = {
   title: "Kindly Hub | Admin dashboard",
-  description: "Manage your donation campaigns, track contributions, and view detailed analytics from your secure admin portal.",
+  description: "Admin dashboard for the Kindly Hub demo site: manage news items and sample feedback stories.",
   icons: {
     icon: '/icon.png',
     shortcut: '/icon.png'

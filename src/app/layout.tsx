@@ -16,7 +16,7 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: "Kindly Hub | Admin dashboard",
-  description: "Kindly connects donors with impactful causes. Donate securely and help empower communities worldwide through your generosity.",
+  description: "Admin dashboard for the Kindly Hub demo site: manage news items and sample feedback stories.",
   icons: {
     icon: '/icon.png',
     shortcut: '/icon.png'
