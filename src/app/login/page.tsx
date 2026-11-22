@@ -82,7 +82,7 @@ const Page = () => {
 
 
   return (
-      <section className="container1">
+    <section className="container1">
       <div className="login-container">
         <div className="sidebar-section">
             <div className="logo-section">

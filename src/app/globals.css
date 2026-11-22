@@ -600,11 +600,11 @@ body {
   }
 
   .container1 {
-    @apply w-full h-screen flex items-center justify-center p-5
+    @apply w-full flex items-center justify-center py-10
   }
 
   .login-container {
-    @apply rounded-lg shadow-(--login-shadow) w-full grid md:grid-cols-(--login-grid) grid-cols-1 max-w-[400px] md:max-w-[900px]
+    @apply shadow-(--login-shadow) w-full grid md:grid-cols-(--login-grid) grid-cols-1 max-w-[400px] md:max-w-[900px]
   }
 
   .sidebar-section {
