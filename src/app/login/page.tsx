@@ -9,7 +9,7 @@ import z from 'zod';
 
 
 const formSchema = z.object({
-  email: z.string().min(3, 'Invalid email address'),
+  email: z.email(),
   password: z.string().min(8, 'Password must be atleast 8 characters')
 });
 
@@ -101,31 +101,8 @@ const Page = () => {
 
             <div className="welcome-content">
                 <h2>Admin Dashboard</h2>
-                <p>Manage your donation campaigns, track contributions, and view detailed analytics from your secure admin portal.</p>
+                <p>Manage news items and sample feedback stories for the Kindly Hub demo.</p>
             </div>
-
-            <ul className="nav-items">
-                <li className="nav-item">
-                    <div className="nav-icon">📊</div>
-                    <span>Dashboard Overview</span>
-                </li>
-                <li className="nav-item">
-                    <div className="nav-icon">💝</div>
-                    <span>Donation Management</span>
-                </li>
-                <li className="nav-item">
-                    <div className="nav-icon">📱</div>
-                    <span>Campaign Tracking</span>
-                </li>
-                <li className="nav-item">
-                    <div className="nav-icon">👥</div>
-                    <span>User Management</span>
-                </li>
-                <li className="nav-item">
-                    <div className="nav-icon">📈</div>
-                    <span>Reports & Analytics</span>
-                </li>
-            </ul>
         </div>
 
         <div className="login-form-section">
@@ -163,14 +140,6 @@ const Page = () => {
                      {fieldError.password && <p className='text-xs text-red-300'>{fieldError.password}</p>}
                 </div>
 
-                <div className="form-options">
-                    <div className="checkbox-group">
-                        <input type="checkbox" id="remember" name="remember" className="checkbox" />
-                        <label htmlFor="remember" className="checkbox-label">Remember me</label>
-                    </div>
-                    <a href="#" className="forgot-password">Forgot password?</a>
-                </div>
-
                 <button 
                   type="submit" 
                   className="login-button" 
@@ -181,9 +150,6 @@ const Page = () => {
                 </button>
             </form>
 
-            <div className="text-center text-sm text-[#7f8c8d]">
-                Need help accessing your account? <a href="#" className="help-link">Contact Support</a>
-            </div>
         </div>
       </div>
     </section>
