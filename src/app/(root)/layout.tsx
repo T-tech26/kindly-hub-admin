@@ -1,4 +1,5 @@
 import SideNav from "@/components/SideNav";
+import { DataProvider } from "@/context/DataContext";
 import { Metadata } from "next";
 
 
@@ -18,9 +19,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <section className="flex h-screen w-full overflow-hidden">
-        <SideNav />
-        {children}
-    </section>
+    <DataProvider>
+      <section className="flex h-screen w-full overflow-hidden">
+          <SideNav />
+          {children}
+      </section>
+    </DataProvider>
   );
 }
