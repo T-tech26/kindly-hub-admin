@@ -136,9 +136,15 @@ export const getAllNesRelease = async (): Promise<NewsReleaseType[]> => {
 
 export const signin = async (email: string, password: string): Promise<ResponseStatus> => {
     try {
-        const { account } = await createAdminClient();
+        const { account, users } = await createAdminClient();
         
         const session = await account.createEmailPasswordSession({ email, password });
+
+        const user = await users.get({ userId: session.userId });
+
+        if(!user || !user.labels.includes('admin')) {
+            return { status: 'error', error: 'Email or password incorrect.' };
+        }
 
         (await cookies()).set("appwrite-session", session.secret, {
             path: "/",
@@ -173,7 +179,7 @@ export const signin = async (email: string, password: string): Promise<ResponseS
 export const getLoggedInUser = async () => {
     try {
         const { account } = await createSessionClient();
-        await account.get(); 
+        await account.get();
 
     } catch (error) {
         console.error("Error getting logged in user", error);
