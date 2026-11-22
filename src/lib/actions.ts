@@ -6,10 +6,13 @@ import { FormData } from "@/components/StorieForm";
 import { ContentFormData } from "@/components/ContentForm";
 import { cookies } from "next/headers";
 import { parseStringify } from "./utils";
+import { requireAdmin } from "./auth";
 
 
 export const createSuccessStory = async (data: FormData): Promise<SuccessStoryResponse> => {
     try {
+        await requireAdmin();
+        
         const { tableDB } = await createAdminClient();
 
         const createdDocument = await tableDB.createRow({
@@ -42,6 +45,8 @@ export const createSuccessStory = async (data: FormData): Promise<SuccessStoryRe
 
 export const getAllSuccessStories = async (): Promise<SuccessStoryType[]> => {
     try {
+        await requireAdmin();
+
         const { tableDB } = await createAdminClient();
         
         const successStories = await tableDB.listRows({
@@ -60,6 +65,8 @@ export const getAllSuccessStories = async (): Promise<SuccessStoryType[]> => {
 
 export const createNewRelease = async (data: ContentFormData): Promise<ResponseStatus> => {
     try {
+        await requireAdmin();
+
         const { tableDB, storage } = await createAdminClient();
 
         const { image, ...rest } = data;  
@@ -112,6 +119,8 @@ export const createNewRelease = async (data: ContentFormData): Promise<ResponseS
 
 export const getAllNesRelease = async (): Promise<NewsReleaseType[]> => {
     try {
+        await requireAdmin();
+        
         const { tableDB } = await createAdminClient();
 
         const news = await tableDB.listRows({
